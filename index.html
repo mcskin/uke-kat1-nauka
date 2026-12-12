@@ -94,7 +94,7 @@ const CTX = {"4": "**Zasada: w połączeniu równoległym prądy się dodają (I
 const PER = 15, KEY = 'uke-kat1-technika-v1';
 const ids = Object.keys(Q).map(Number).sort((a,b)=>a-b);
 let S = {};            // id -> {status, pick, instr, note}
-let page = 0, fileHandle = null;
+let page = 0, fileHandle = null; const OPEN = new Set();
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
 const g = id => S[id] || (S[id] = {status:'new'});
 const $ = s => document.querySelector(s);
@@ -180,7 +180,7 @@ function card(id){
   ${q.img?`<img loading="lazy" src="${q.img}" alt="schemat">`:''}
   ${opts}
   <div class="row">${shown?`<button class="lnk" data-reset="${id}">↺ spróbuj ponownie</button>`:`<button class="lnk" data-show="${id}">👁 pokaż poprawną bez odpowiadania</button>`}</div>
-  ${CTX[id]?`<div class="ctx"><h4>Kontekst od asystenta</h4>${md(CTX[id])}</div>`:''}
+  ${CTX[id]?`<div class="row"><button class="lnk ctxbtn" data-ctx="${id}">${OPEN.has(id)?'🙈 Ukryj kontekst':'📖 Pokaż kontekst'}</button></div>${OPEN.has(id)?`<div class="ctx"><h4>Kontekst od asystenta</h4>${md(CTX[id])}</div>`:''}`:''}
   <label class="f">Instrukcja dla asystenta (np. „nie znam tego tematu – przygotuj materiał")</label>
   <textarea class="instr" data-id="${id}" data-f="instr" rows="2" placeholder="Co mam dla Ciebie przygotować do tego pytania?">${esc(s.instr||'')}</textarea>
   <label class="f">Moje notatki</label>
@@ -201,6 +201,7 @@ $('#list').addEventListener('click',e=>{
   if(t.dataset.l && !t.classList.contains('locked')){ g(t.dataset.id).pick=t.dataset.l; persist(); refresh(t.dataset.id); }
   else if(t.dataset.st){ g(t.dataset.id).status=t.dataset.st; persist(); refresh(t.dataset.id); }
   else if(t.dataset.reset){ delete g(t.dataset.reset).pick; persist(); refresh(t.dataset.reset); }
+  else if(t.dataset.ctx){ const id=Number(t.dataset.ctx); OPEN.has(id)?OPEN.delete(id):OPEN.add(id); refresh(id); }
   else if(t.dataset.show){ g(t.dataset.show).pick='-'; persist(); refresh(t.dataset.show); }
 });
 $('#list').addEventListener('input',e=>{
