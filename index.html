@@ -28,7 +28,7 @@ main{max-width:860px;margin:18px auto;padding:0 14px 80px}
 .q.s-red{border-left-color:#d93025}.q.s-yellow{border-left-color:#f9ab00}.q.s-green{border-left-color:var(--ok)}
 .qh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .qid{font-weight:700;color:var(--navy);font-size:13px}
-.st button{font-size:15px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:.5}
+.st button{font-size:22px;min-width:46px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;cursor:pointer;opacity:.5;margin-left:4px}
 .st button.on{opacity:1;border-color:var(--blue);background:#e5f5fb}
 .stem{font-weight:600;margin:4px 0 10px}
 .q img{max-width:100%;display:block;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -65,6 +65,10 @@ textarea.instr{border-color:#f9ab00;background:#fffbf0}
  .q{padding:12px}
 }
 .pager button{min-height:42px}
+.tg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.tbtn{flex:1 1 30%;min-height:46px;font:inherit;font-size:15px;font-weight:600;color:var(--navy);background:#f0f4f8;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tbtn:hover{border-color:var(--blue)}.tbtn.on{background:#dff1fa;border-color:var(--blue)}
+.lnk{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:40px;background:#f7f9fb;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -94,7 +98,7 @@ const CTX = {"4": "**Zasada: w połączeniu równoległym prądy się dodają (I
 const PER = 15, KEY = 'uke-kat1-technika-v1';
 const ids = Object.keys(Q).map(Number).sort((a,b)=>a-b);
 let S = {};            // id -> {status, pick, instr, note}
-let page = 0, fileHandle = null; const OPEN = new Set(), NOPEN = new Set();
+let page = 0, fileHandle = null; const OPEN = new Set(), NOPEN = new Set(), IOPEN = new Set();
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
 const g = id => S[id] || (S[id] = {status:'new'});
 const $ = s => document.querySelector(s);
@@ -167,7 +171,7 @@ function filtered(){
 // ---- render ----
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n/g,'<br>')}
 function card(id){
-  const q=Q[id], s=g(id), shown = s.pick!==undefined;
+  const q=Q[id], s=g(id), shown = s.pick!==undefined, nid=Number(id), hasI=(s.instr||'').trim(), hasN=(s.note||'').trim();
   const opts = ['A','B','C'].map(L=>{
     let cls='opt';
     if(shown){ cls+=' locked'; if(L===q.ans) cls+=' correct'; else if(L===s.pick) cls+=' wrong'; }
@@ -180,11 +184,14 @@ function card(id){
   ${q.img?`<img loading="lazy" src="${q.img}" alt="schemat">`:''}
   ${opts}
   <div class="row">${shown?`<button class="lnk" data-reset="${id}">↺ spróbuj ponownie</button>`:`<button class="lnk" data-show="${id}">👁 pokaż poprawną bez odpowiadania</button>`}</div>
-  ${CTX[id]?`<div class="row"><button class="lnk ctxbtn" data-ctx="${id}">${OPEN.has(Number(id))?'🙈 Ukryj kontekst':'📖 Pokaż kontekst'}</button></div>${OPEN.has(Number(id))?`<div class="ctx"><h4>Kontekst od asystenta</h4>${md(CTX[id])}</div>`:''}`:''}
-  <label class="f">Instrukcja dla asystenta (np. „nie znam tego tematu – przygotuj materiał")</label>
-  <textarea class="instr" data-id="${id}" data-f="instr" rows="2" placeholder="Co mam dla Ciebie przygotować do tego pytania?">${esc(s.instr||'')}</textarea>
-  <div class="row"><button class="lnk" data-note="${id}">${NOPEN.has(Number(id))?'🙈 Ukryj moje notatki':'📝 Pokaż moje notatki'}${(s.note||'').trim()?' (zapisane)':''}</button></div>
-  ${NOPEN.has(Number(id))?`<textarea data-id="${id}" data-f="note" rows="3" placeholder="Własne wyjaśnienie, skojarzenia, wzory…">${esc(s.note||'')}</textarea>`:''}
+  <div class="tg">
+   ${CTX[id]?`<button class="tbtn ${OPEN.has(nid)?'on':''}" data-ctx="${id}">📖 Kontekst</button>`:''}
+   <button class="tbtn ${IOPEN.has(nid)?'on':''}" data-instr="${id}">✍️ Instrukcja${hasI?' •':''}</button>
+   <button class="tbtn ${NOPEN.has(nid)?'on':''}" data-note="${id}">📝 Notatki${hasN?' •':''}</button>
+  </div>
+  ${CTX[id]&&OPEN.has(nid)?`<div class="ctx"><h4>Kontekst od asystenta</h4>${md(CTX[id])}</div>`:''}
+  ${IOPEN.has(nid)?`<label class="f">Instrukcja dla asystenta (np. „nie znam tego tematu – przygotuj materiał")</label><textarea class="instr" data-id="${id}" data-f="instr" rows="3" placeholder="Co mam dla Ciebie przygotować do tego pytania?">${esc(s.instr||'')}</textarea>`:''}
+  ${NOPEN.has(nid)?`<label class="f">Moje notatki</label><textarea data-id="${id}" data-f="note" rows="3" placeholder="Własne wyjaśnienie, skojarzenia, wzory…">${esc(s.note||'')}</textarea>`:''}
   </section>`;
 }
 function render(){
@@ -201,6 +208,7 @@ $('#list').addEventListener('click',e=>{
   if(t.dataset.l && !t.classList.contains('locked')){ g(t.dataset.id).pick=t.dataset.l; persist(); refresh(t.dataset.id); }
   else if(t.dataset.st){ g(t.dataset.id).status=t.dataset.st; persist(); refresh(t.dataset.id); }
   else if(t.dataset.reset){ delete g(t.dataset.reset).pick; persist(); refresh(t.dataset.reset); }
+  else if(t.dataset.instr){ const id=Number(t.dataset.instr); IOPEN.has(id)?IOPEN.delete(id):IOPEN.add(id); refresh(id); }
   else if(t.dataset.note){ const id=Number(t.dataset.note); NOPEN.has(id)?NOPEN.delete(id):NOPEN.add(id); refresh(id); }
   else if(t.dataset.ctx){ const id=Number(t.dataset.ctx); OPEN.has(Number(id))?OPEN.delete(id):OPEN.add(id); refresh(id); }
   else if(t.dataset.show){ g(t.dataset.show).pick='-'; persist(); refresh(t.dataset.show); }
