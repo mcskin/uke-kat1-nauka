@@ -94,7 +94,7 @@ const CTX = {"4": "**Zasada: w połączeniu równoległym prądy się dodają (I
 const PER = 15, KEY = 'uke-kat1-technika-v1';
 const ids = Object.keys(Q).map(Number).sort((a,b)=>a-b);
 let S = {};            // id -> {status, pick, instr, note}
-let page = 0, fileHandle = null; const OPEN = new Set();
+let page = 0, fileHandle = null; const OPEN = new Set(), NOPEN = new Set();
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
 const g = id => S[id] || (S[id] = {status:'new'});
 const $ = s => document.querySelector(s);
@@ -183,8 +183,8 @@ function card(id){
   ${CTX[id]?`<div class="row"><button class="lnk ctxbtn" data-ctx="${id}">${OPEN.has(Number(id))?'🙈 Ukryj kontekst':'📖 Pokaż kontekst'}</button></div>${OPEN.has(Number(id))?`<div class="ctx"><h4>Kontekst od asystenta</h4>${md(CTX[id])}</div>`:''}`:''}
   <label class="f">Instrukcja dla asystenta (np. „nie znam tego tematu – przygotuj materiał")</label>
   <textarea class="instr" data-id="${id}" data-f="instr" rows="2" placeholder="Co mam dla Ciebie przygotować do tego pytania?">${esc(s.instr||'')}</textarea>
-  <label class="f">Moje notatki</label>
-  <textarea data-id="${id}" data-f="note" rows="2" placeholder="Własne wyjaśnienie, skojarzenia, wzory…">${esc(s.note||'')}</textarea>
+  <div class="row"><button class="lnk" data-note="${id}">${NOPEN.has(Number(id))?'🙈 Ukryj moje notatki':'📝 Pokaż moje notatki'}${(s.note||'').trim()?' (zapisane)':''}</button></div>
+  ${NOPEN.has(Number(id))?`<textarea data-id="${id}" data-f="note" rows="3" placeholder="Własne wyjaśnienie, skojarzenia, wzory…">${esc(s.note||'')}</textarea>`:''}
   </section>`;
 }
 function render(){
@@ -201,6 +201,7 @@ $('#list').addEventListener('click',e=>{
   if(t.dataset.l && !t.classList.contains('locked')){ g(t.dataset.id).pick=t.dataset.l; persist(); refresh(t.dataset.id); }
   else if(t.dataset.st){ g(t.dataset.id).status=t.dataset.st; persist(); refresh(t.dataset.id); }
   else if(t.dataset.reset){ delete g(t.dataset.reset).pick; persist(); refresh(t.dataset.reset); }
+  else if(t.dataset.note){ const id=Number(t.dataset.note); NOPEN.has(id)?NOPEN.delete(id):NOPEN.add(id); refresh(id); }
   else if(t.dataset.ctx){ const id=Number(t.dataset.ctx); OPEN.has(Number(id))?OPEN.delete(id):OPEN.add(id); refresh(id); }
   else if(t.dataset.show){ g(t.dataset.show).pick='-'; persist(); refresh(t.dataset.show); }
 });
