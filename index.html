@@ -78,7 +78,8 @@ textarea.instr{border-color:#f9ab00;background:#fffbf0}
 <div class="bar">
  <select id="fStatus"><option value="all">Wszystkie statusy</option><option value="new">⬜ nowe</option><option value="red">🟥 nie rozumiem</option><option value="yellow">🟨 w trakcie</option><option value="green">🟩 rozumiem</option></select>
  <select id="fExtra"><option value="all">Bez filtra</option><option value="instr">z instrukcją dla asystenta</option><option value="noctx">instrukcja bez kontekstu (oczekuje)</option><option value="note">z moją notatką</option><option value="ctx">z kontekstem od asystenta</option><option value="img">ze schematem</option></select>
- <select id="fBlock"></select>
+ <select id="fBlock" hidden></select>
+ <span id="navTop" style="display:inline-flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap"><button id="pp2" style="padding:2px 8px;min-height:0">←</button><span id="pgInfo"></span><button id="pn2" style="padding:2px 8px;min-height:0">→</button></span>
  <input type="search" id="fText" placeholder="Szukaj (treść lub numer)…">
  <span class="grow"></span>
  <button id="bCopy" title="Kopiuje prośbę o konteksty dla 🟥/🟨 bez kontekstu (z Twoimi instrukcjami), którą wklejasz asystentowi">🧠 Poproś o konteksty (<span id="nInstr">0</span>)</button>
@@ -246,7 +247,9 @@ function render(){
   const part=f.slice(page*PER,page*PER+PER);
   $('#list').innerHTML = part.length? part.map(card).join('') : '<div class="empty">Brak pytań dla tego filtra.</div>';
   $('#pager').innerHTML = `<button id="pp" ${page?'':'disabled'}>← Poprzednie</button><span>${f.length} pytań · strona ${page+1}/${pages}</span><button id="pn" ${page<pages-1?'':'disabled'}>Następne →</button>`;
-  $('#pp').onclick=()=>{page--;render();scrollTo(0,0)}; $('#pn').onclick=()=>{page++;render();scrollTo(0,0)};
+  const go=d=>()=>{page+=d;render();scrollTo(0,0)};
+  $('#pp').onclick=$('#pp2').onclick=go(-1); $('#pn').onclick=$('#pn2').onclick=go(1);
+  $('#pp2').disabled=!page; $('#pn2').disabled=page>=pages-1; $('#pgInfo').textContent=(page+1)+'/'+pages;
   stats();
 }
 $('#list').addEventListener('click',e=>{
