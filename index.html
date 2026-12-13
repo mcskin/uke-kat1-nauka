@@ -89,7 +89,6 @@ textarea.instr{border-color:#f9ab00;background:#fffbf0}
 </div>
 <div class="bar" style="margin-top:8px"><div class="stats" id="stats"></div><span class="grow"></span><span id="saveInfo" style="font-size:12px;opacity:.8"></span></div>
 <div class="progress" id="prog"></div>
-<div class="pager" id="pagerTop" style="margin:8px 0 2px"></div>
 </header>
 <main id="list"></main>
 <div class="pager" id="pager"></div>
@@ -247,9 +246,7 @@ function render(){
   const part=f.slice(page*PER,page*PER+PER);
   $('#list').innerHTML = part.length? part.map(card).join('') : '<div class="empty">Brak pytań dla tego filtra.</div>';
   $('#pager').innerHTML = `<button id="pp" ${page?'':'disabled'}>← Poprzednie</button><span>${f.length} pytań · strona ${page+1}/${pages}</span><button id="pn" ${page<pages-1?'':'disabled'}>Następne →</button>`;
-  $('#pagerTop').innerHTML = $('#pager').innerHTML.replace('id="pp"','id="pp2"').replace('id="pn"','id="pn2"');
-  const go=d=>()=>{page+=d;render();scrollTo(0,0)};
-  $('#pp').onclick=$('#pp2').onclick=go(-1); $('#pn').onclick=$('#pn2').onclick=go(1);
+  $('#pp').onclick=()=>{page--;render();scrollTo(0,0)}; $('#pn').onclick=()=>{page++;render();scrollTo(0,0)};
   stats();
 }
 $('#list').addEventListener('click',e=>{
