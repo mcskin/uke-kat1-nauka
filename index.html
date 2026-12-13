@@ -272,6 +272,12 @@ $('#bCopy').onclick=async()=>{
   try{ await navigator.clipboard.writeText(txt); toast(`Skopiowano ${items.length} pytań — wklej w czacie`); }catch(e){ prompt('Skopiuj ręcznie:',txt); }
 };
 render();
+function jumpToNext(){
+  let last=0; ids.forEach(id=>{ if(g(id).status!=='new') last=Math.max(last,+id); });
+  const nxt=ids.find(id=>+id>last && g(id).status==='new') || ids.find(id=>g(id).status==='new');
+  const el=nxt&&document.getElementById('q'+nxt); if(el) el.scrollIntoView({block:'start'});
+}
+jumpToNext();
 </script>
 </body>
 </html>
