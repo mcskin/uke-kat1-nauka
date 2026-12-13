@@ -144,7 +144,7 @@ async function idbGet(){const d=await idb();return new Promise(r=>{const q=d.tra
 async function attach(h){
   fileHandle=h;
   try{ const txt=await (await h.getFile()).text(); if(txt.trim()) mergeState(JSON.parse(txt)); }catch(e){}
-  localStorage.setItem(KEY,JSON.stringify(S)); await idbSet(h); await writeFile(); render();
+  localStorage.setItem(KEY,JSON.stringify(S)); await idbSet(h); await writeFile(); render(); window.__ok&&window.__ok();
 }
 $('#bSave').onclick = async () => {
   if(!hasFS){
@@ -272,12 +272,17 @@ $('#bCopy').onclick=async()=>{
   try{ await navigator.clipboard.writeText(txt); toast(`Skopiowano ${items.length} pytań — wklej w czacie`); }catch(e){ prompt('Skopiuj ręcznie:',txt); }
 };
 render();
+let jumped=false; window.__attached=new Promise(r=>window.__ok=r);
 function jumpToNext(){
+  if(jumped) return; jumped=true;
   let last=0; ids.forEach(id=>{ if(g(id).status!=='new') last=Math.max(last,+id); });
   const nxt=ids.find(id=>+id>last && g(id).status==='new') || ids.find(id=>g(id).status==='new');
-  const el=nxt&&document.getElementById('q'+nxt); if(el) el.scrollIntoView({block:'start'});
+  if(!nxt) return;
+  page=Math.floor(ids.indexOf(nxt)/PER); render();
+  const el=document.getElementById('q'+nxt); if(el) el.scrollIntoView({block:'start'});
 }
-jumpToNext();
+if(!window.showOpenFilePicker) jumpToNext();
+else Promise.race([window.__attached||new Promise(r=>setTimeout(r,1200)),new Promise(r=>setTimeout(r,1200))]).then(jumpToNext);
 </script>
 </body>
 </html>
