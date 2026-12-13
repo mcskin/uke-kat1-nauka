@@ -111,7 +111,8 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setT
 
 // ---- zapis ----
 let dirty=false, saveT, hasFS = !!window.showOpenFilePicker;
-function setSave(msg){ $('#saveInfo').textContent = msg; }
+function setSave(msg){ const e=$('#saveInfo'); e.textContent = msg; const ok=msg.startsWith('✓'); e.style.cssText='font-size:12px;padding:3px 8px;border-radius:6px;background:'+(ok?'#1e8e3e55':'#d93025aa')+';color:#fff'; }
+setSave(hasFS?'⚠ AUTOZAPIS WYŁĄCZONY: kliknij „Plik stanu” i wybierz stan_nauki.json':'⚠ zapis tylko w tej przeglądarce (ta przeglądarka nie zapisuje do pliku)');
 function persist(id){
   if(id!==undefined) g(id).ts = Date.now();
   localStorage.setItem(KEY, JSON.stringify(S));
