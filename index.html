@@ -81,7 +81,7 @@ textarea.instr{border-color:#f9ab00;background:#fffbf0}
  <select id="fBlock"></select>
  <input type="search" id="fText" placeholder="Szukaj (treść lub numer)…">
  <span class="grow"></span>
- <button id="bCopy" title="Kopiuje listę pytań z instrukcjami, którą wklejasz asystentowi">📋 Kopiuj instrukcje (<span id="nInstr">0</span>)</button>
+ <button id="bCopy" title="Kopiuje prośbę o konteksty dla 🟥/🟨 bez kontekstu (z Twoimi instrukcjami), którą wklejasz asystentowi">🧠 Poproś o konteksty (<span id="nInstr">0</span>)</button>
  <button id="bSave" title="Połącz z plikiem stan_nauki.json: zapis automatyczny przy każdej zmianie (Chrome/Arc/Edge). Safari/iOS: pobiera plik.">💾 Plik stanu</button>
  <button id="bNew" title="Utwórz nowy plik stanu">➕ Nowy plik</button>
  <button id="bLoad">📂 Wczytaj</button>
@@ -183,9 +183,10 @@ $('#fileIn').onchange = async e => {
 };
 
 // ---- statystyki ----
+const needs=id=>{const s=g(id);return !CTX[id] && (s.status==='red'||s.status==='yellow'||(s.instr||'').trim());};
 function stats(){
   const c={new:0,red:0,yellow:0,green:0}; let ni=0;
-  ids.forEach(id=>{const s=g(id);c[s.status]=(c[s.status]||0)+1; if((s.instr||'').trim() && !CTX[id]) ni++;});
+  ids.forEach(id=>{const s=g(id);c[s.status]=(c[s.status]||0)+1; if(needs(id)) ni++;});
   $('#stats').innerHTML = Object.keys(c).map(k=>`<b>${EM[k]} ${c[k]}</b>`).join('');
   $('#nInstr').textContent = ni;
   const col={green:'#1e8e3e',yellow:'#f9ab00',red:'#d93025',new:'#fff3'};
@@ -263,11 +264,12 @@ $('#list').addEventListener('input',e=>{
   const t=e.target; if(t.dataset.f){ g(t.dataset.id)[t.dataset.f]=t.value; persist(t.dataset.id); }
 });
 $('#bCopy').onclick=async()=>{
-  const items=ids.filter(id=>(g(id).instr||'').trim() && !CTX[id]);
-  if(!items.length) return toast('Brak oczekujących instrukcji');
-  const txt='Instrukcje z 1_technika (HTML), pytania do opracowania:\n\n'+items.map(id=>{
-    const q=Q[id]; return `T${String(id).padStart(3,'0')} — ${q.stem}\n  Instrukcja: ${g(id).instr.trim()}`;}).join('\n\n');
-  try{ await navigator.clipboard.writeText(txt); toast(`Skopiowano ${items.length} instrukcji — wklej w czacie`); }catch(e){ prompt('Skopiuj ręcznie:',txt); }
+  const items=ids.filter(needs);
+  if(!items.length) return toast('Brak pytań 🟥/🟨 bez kontekstu');
+  const txt='Dodaj konteksty dla tych pytań (1_technika) i opublikuj stronę:\n\n'+items.map(id=>{
+    const q=Q[id], s=g(id), ins=(s.instr||'').trim();
+    return `T${String(id).padStart(3,'0')} ${EM[s.status]} — ${q.stem}`+(ins?`\n  Instrukcja: ${ins}`:'');}).join('\n\n');
+  try{ await navigator.clipboard.writeText(txt); toast(`Skopiowano ${items.length} pytań — wklej w czacie`); }catch(e){ prompt('Skopiuj ręcznie:',txt); }
 };
 render();
 </script>
